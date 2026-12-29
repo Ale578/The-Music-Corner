@@ -1,0 +1,8 @@
+*.mov
+*.mp4
+notes.txt
+*old_project.py
+tempCodeRunnerFile.py
+__pycache__
+.pytest_cache
+update_artist_bug.py
