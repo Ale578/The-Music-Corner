@@ -26,7 +26,8 @@ def main():
 
         print("\n\tf - to follow an artist")
         print("\n\tv - to view the artists you follow")
-
+        print("\n\ts - to view a specific artist you follow")
+        print("\n\tu - to unfollow an artist")
         print("\n\tq - to quit")
         
         user_input = input("\nInput: ").strip()
@@ -46,60 +47,34 @@ def main():
                 
                 view_followed_artist(artist_name)
 
-
 # 3. View followed artists
         elif user_input == "v":     
 
             print_followed_artists()
-            print("\nMENU")
 
-            print("\n\tv to view an artist you follow")
-            print("\n\tu to unfollow an artist")
-            print("\n\tb - to go back")
-            print("\n\tq - to quit")
+            
+# 4. View a specific followed artist                
+        elif user_input == "s":
 
-            while True:
+            followed_artist_name = input("\nArtist you want to view: ")
 
-                user_input = input("\nInput: ").strip()
-                
-# 3.1 View an artist                
-                if user_input == "v":
+            view_followed_artist(followed_artist_name)
 
-                    followed_artist_name = input("\nArtist you want to view: ")
+# 5. Unfollow an artist
+        elif user_input == "u":
+            
+            artist_to_unfollow_name = input("\nArtist you want to unfollow: ")
 
-                    view_followed_artist(followed_artist_name)
+            if check_artist_already_followed(artist_to_unfollow_name):
 
-# 3.2 Unfollow an artist
-                elif user_input == "u":
-                    
-                    artist_to_unfollow_name = input("\nArtist you want to unfollow: ")
+                unfollow_artist(artist_to_unfollow_name)
 
-                    if check_artist_already_followed(artist_to_unfollow_name):
+            else: # If artist isn't followed
+                print(Fore.RED + f"\nYou don't follow {artist_to_unfollow_name}")
 
-                        unfollow_artist(artist_to_unfollow_name)
-
-                        print_followed_artists()
-
-                        print("\nMENU")
-
-                        print("\n\tv to view an artist you follow")
-                        print("\n\tu to unfollow an artist")
-                        print("\n\tb - to go back")
-                        print("\n\tq - to quit")
-                    
-                    else: # If artist isn't followed
-                        print(Fore.RED + f"\nYou don't follow {artist_to_unfollow_name}")
-
-                elif user_input == "b":
-                    break
-
-                elif user_input == "q":
-                    sys.exit("\nThank you for using my program! I hope you found it useful.\nIf you have any feedback or suggestions for improvement, please don't hesitate to reach out.\n")
-                else:
-                    print(Fore.RED + "\nIncorrect input please try again.")
-               
         elif user_input == "q":
             sys.exit("\nThank you for using my program! I hope you found it useful.\nIf you have any feedback or suggestions for improvement, please don't hesitate to reach out.\n")
+       
         else:
             print(Fore.RED + "\nIncorrect input please try again.")
 
