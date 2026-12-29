@@ -22,50 +22,29 @@ def main():
 
     while True:
 
-        print("\nMAIN MENU")
+        print("\nMENU")
 
         print("\n\tf - to follow an artist")
         print("\n\tv - to view the artists you follow")
+
         print("\n\tq - to quit")
         
         user_input = input("\nInput: ").strip()
 
 # 2. Follow an artist
         if user_input == "f":
-
-            while True:
-
-                if user_input == "f":
         
-                    user_input = input("\nArtist you want to follow: ").strip()
+            user_input = input("\nArtist you want to follow: ").strip()
 
-                    artist_name, artist_id, artist_genre = check_new_artist_valid(user_input)
+            if (result := check_new_artist_valid(user_input)):
 
-                    artist_latest_track, artist_latest_track_URL = find_artist_latest_track(artist_id)
+                artist_name, artist_id, artist_genre = result
 
-                    follow_artist(artist_name, artist_id, artist_genre, artist_latest_track, artist_latest_track_URL)
-                    
-                    view_followed_artist(artist_name)
+                artist_latest_track, artist_latest_track_URL = find_artist_latest_track(artist_id)
 
-                print("\nMENU")
-
-                print("\n\tf - to follow an artist")
-                print("\n\tb - to go back")
-                print("\n\tq - to quit")
-
-                user_input = input("\nInput: ").strip()
-
-                if user_input == "f":
-                    pass
-
-                elif user_input == "b":
-                    break
-
-                elif user_input == "q":
-                    sys.exit("\nThank you for using my program! I hope you found it useful.\nIf you have any feedback or suggestions for improvement, please don't hesitate to reach out.\n")
-                else:
-                    print(Fore.RED + "\nIncorrect input please try again.")
-                    #reprompt user
+                follow_artist(artist_name, artist_id, artist_genre, artist_latest_track, artist_latest_track_URL)
+                
+                view_followed_artist(artist_name)
 
 
 # 3. View followed artists
@@ -205,23 +184,22 @@ def check_new_artist_valid(user_input):
     :return: The artist's genre
     :rtype: str
     """
-    while True:
-        try:
-            response = requests.get(f"https://itunes.apple.com/search?entity=allArtist&attribute=allArtistTerm&term={user_input.replace(" ", "+")}")
-            data = response.json()
+    try:
+        response = requests.get(f"https://itunes.apple.com/search?entity=allArtist&attribute=allArtistTerm&term={user_input.replace(" ", "+")}")
+        data = response.json()
 
-            artist_name = user_input
-            artist_id = data["results"][0]["artistId"]
-            artist_genre = data["results"][0]["primaryGenreName"]
+        artist_name = user_input
+        artist_id = data["results"][0]["artistId"]
+        artist_genre = data["results"][0]["primaryGenreName"]
 
-            return artist_name, str(artist_id), artist_genre
-        
-        except ValueError:
-            sys.exit("Not a str")
-        
-        except IndexError:
-            print(f'\n"{user_input}" was not found, please try again.')
-            user_input = input("\nArtist you want to follow: ").strip()     
+        return artist_name, str(artist_id), artist_genre
+    
+    except ValueError:
+        sys.exit("Not a str")
+
+    except IndexError:
+        print(f'\n"{user_input}" was not found.')
+        return None
 
 def check_artist_already_followed(artist_name):
     """
