@@ -84,8 +84,8 @@ def find_which_artists_have_new_releases():
     After checking for each followed artist, the list is then returned.
 
     *note: 
-        the find_artist_latest_track function will return none if no tracks meet the requirements of the function. 
-        To avoid appending the name of an artist with no new song, artist_latest_track must not equal 'none'.
+        the find_artist_latest_track function will return None if no tracks meet the requirements of the function. 
+        To avoid appending the name of an artist with no new song, artist_latest_track must not be None.
 
     :return: list of the names of the artists with new releases since the last time the program was run (specifically this function was run).
     :rtype: list
@@ -99,7 +99,7 @@ def find_which_artists_have_new_releases():
         for artist in reader:
             artist_latest_track, artist_latest_track_URL = find_artist_latest_track(artist["artist_id"])
 
-            if artist_latest_track_URL != artist["latest_track_URL"] and artist_latest_track != "none":
+            if artist_latest_track_URL != artist["latest_track_URL"] and artist_latest_track:
                 artists_with_new_releases.append(artist["artist_name"])
         return artists_with_new_releases
 
@@ -115,18 +115,16 @@ def find_artist_latest_track(artist_id):
     """
     Finds artist's latest track on ITunes and returns the song's name and URL. It requests from the ITunes API and list with artist's 50 newest songs(ascending)
     and iterates until it finds a track that is streamable and that doesn't have a "collectionArtistName" key(meaning that the track isn't a part of a compilation). 
-    It returns the track and its URL and if no track is found, it returns "none" for both the track and URL.
+    It returns the track and its URL and if no track is found, it returns None for both the track and URL.
 
     :param artist_id: artist's ITunes id
     :type artist_id: str
     
     *note: 
-        Extensive search is done only if none 50 latest tracks in the ITunes API meet the functions requirements.
+        Extensive search is done only if None 50 latest tracks in the ITunes API meet the functions requirements.
     
-    :return: newest song's name or "none"
-    :rtype: str
-    :return: newest song's URL or "none"
-    :rtype: str
+    :return: newest song's name
+    :rtype: str or null
     """
     response1 = requests.get(f"https://itunes.apple.com/lookup?id={artist_id}&entity=song&limit=50&sort=recent")
     data = response1.json()
@@ -144,7 +142,7 @@ def find_artist_latest_track(artist_id):
             return track["trackName"], track["trackViewUrl"]
     
     # If new song is not found
-    return "none", "none"
+    return None, None
 
 
 # 2. Follow an artist
@@ -167,7 +165,7 @@ def check_new_artist_valid(user_input):
         response = requests.get(f"https://itunes.apple.com/search?entity=allArtist&attribute=allArtistTerm&term={user_input.replace(" ", "+")}")
         data = response.json()
 
-        artist_name = data["results"][0]["artist_name"]
+        artist_name = data["results"][0]["artistName"]
         artist_id = data["results"][0]["artistId"]
         artist_genre = data["results"][0]["primaryGenreName"]
 
@@ -265,17 +263,18 @@ def update_followed_artist_info(artist_name):
             writer.writeheader()
             for artist in reader:
                 if artist_name.lower() != artist["artist_name"].lower():
-                    writer.writerow(artist)           
-        os.remove("followed_artists.csv")
-        os.rename("new_followed_artists.csv", "followed_artists.csv")
+                    writer.writerow(artist)   
+
+    os.remove("followed_artists.csv")
+    os.rename("new_followed_artists.csv", "followed_artists.csv")
 
     # Find artist's latest info
-        latest_track, latest_track_URL = find_artist_latest_track(artist_id)
+    latest_track, latest_track_URL = find_artist_latest_track(artist_id)
 
     # Append updated artist info to followed_artists.csv
-        with open("followed_artists.csv", "a") as followed_artists:
-            writer = csv.DictWriter(followed_artists, fieldnames=["artist_name", "artist_id", "artist_genre", "latest_track", "latest_track_URL"])
-            writer.writerow({"artist_name": artist_name, "artist_id": artist_id, "artist_genre": artist_genre, "latest_track": latest_track, "latest_track_URL": latest_track_URL})
+    with open("followed_artists.csv", "a") as followed_artists:
+        writer = csv.DictWriter(followed_artists, fieldnames=["artist_name", "artist_id", "artist_genre", "latest_track", "latest_track_URL"])
+        writer.writerow({"artist_name": artist_name, "artist_id": artist_id, "artist_genre": artist_genre, "latest_track": latest_track, "latest_track_URL": latest_track_URL})
 
 def view_followed_artist(user_input):
     """
@@ -297,36 +296,25 @@ def view_followed_artist(user_input):
 
      # check if artist's latest_track_URL in followed_artists.csv is up-to-date
         with open("followed_artists.csv", "r") as followed_artists:
-            reader = csv.DictReader(followed_artists)
-            # 
-            for artist in reader:
-                if artist_name.lower() == artist["artist_name"].lower():
-                    latest_track, latest_track_URL = find_artist_latest_track(artist["artist_id"])
-            
-            # if yes: print artist's name, genre, latest track
-                    if latest_track_URL == artist["latest_track_URL"]:       
-                        if latest_track != "none":
+            reader = list(csv.DictReader(followed_artists))
 
-                            print(f"\n\n{artist_name}")              
-                            print(f"\nGenre: {artist["artist_genre"]}")
-                            print("\nHere is their latest release:", latest_track, "\n\n\t" , latest_track_URL, "\n")
-                            break
-                        else: 
-                            print(f"\n{artist_name}")
-                            print(f"\nGenre: {artist["artist_genre"]}")
-                            print(f"\nTheir latest song wasn't found\n")
-                            break
-
-            # else: 
-                    else:
-                # update artist info in followed_artists.csv
-                        update_followed_artist_info(artist_name)
-
-                # Print artist's name, genre, latest track    
+        for artist in reader:
+            if artist_name.lower() == artist["artist_name"].lower():
+                latest_track, latest_track_URL = find_artist_latest_track(artist["artist_id"])
+        
+                if not latest_track:
                     print(f"\n\n{artist_name}")
                     print(f"\nGenre: {artist["artist_genre"]}")
-                    print("\nHere is their latest release:", latest_track, "\n\n" , latest_track_URL, "\n")
+                    print(f"\nTheir latest song wasn't found\n\n")
                     break
+
+                if latest_track_URL != artist["latest_track_URL"]:       
+                    update_followed_artist_info(artist_name)
+
+                print(f"\n\n{artist_name}")
+                print(f"\nGenre: {artist["artist_genre"]}")
+                print("\nHere is their latest release:", latest_track, "\n\n" , latest_track_URL, "\n")
+                break
     
     else: 
         print(Fore.RED + f'"{user_input}" is not followed')
