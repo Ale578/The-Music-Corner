@@ -60,7 +60,7 @@ def main():
 
             print_followed_artists()
             
-            artist_to_unfollow_name = input("\nArtist you want to unfollow: ")
+            artist_to_unfollow_name = input("\nArtist you want to unfollow: ").strip()
 
             if check_artist_already_followed(artist_to_unfollow_name):
 
