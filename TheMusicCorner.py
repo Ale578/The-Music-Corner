@@ -22,13 +22,7 @@ def main():
 
     while True:
 
-        print("\nMENU")
-
-        print("\n\tf - to follow an artist")
-        print("\n\tv - to view the artists you follow")
-        print("\n\ts - to view a specific artist you follow")
-        print("\n\tu - to unfollow an artist")
-        print("\n\tq - to quit")
+        print_menu()
         
         user_input = input("\nInput: ").strip()
 
@@ -79,7 +73,7 @@ def main():
             print(Fore.RED + "\nIncorrect input please try again.")
 
 
-# 1. Check if any followed artist has released a new song and let user know
+# Check if any followed artist has released a new song and let user know
 def find_which_artists_have_new_releases():
     """
     Finds which artists have new releases by comparing for each artist in followed_artists.csv:
@@ -106,6 +100,14 @@ def find_which_artists_have_new_releases():
             if artist_latest_track_URL != artist["latest_track_URL"] and artist_latest_track != "none":
                 artists_with_new_releases.append(artist["artist_name"])
         return artists_with_new_releases
+
+def print_menu():
+    print("\nMENU")
+    print("\n\tf - to follow an artist")
+    print("\n\tv - to view the artists you follow")
+    print("\n\ts - to view a specific artist you follow")
+    print("\n\tu - to unfollow an artist")
+    print("\n\tq - to quit")
 
 def find_artist_latest_track(artist_id):
     """
@@ -219,7 +221,6 @@ def follow_artist(artist_name, artist_id, artist_genre, latest_track, latest_tra
         print(Fore.GREEN + f"\n{artist_name} was followed")
              
 
-# 3. View followed artists
 def print_followed_artists():
     """
     Prints the artist_name column from followed_artists.csv in alphabetical order.
@@ -234,7 +235,6 @@ def print_followed_artists():
         for artist_name in sorted(list):
             print(artist_name)
 
-# 3.1 View an artist  
 def update_followed_artist_info(artist_name):
     """
     The input artist's row is found and the artist_name, artist_id and artist_genre values in followed_artists.csv are stored in variables with the same name.
@@ -329,7 +329,6 @@ def view_followed_artist(user_input):
     else: 
         print(Fore.RED + f'"{user_input}" is not followed')
 
-# 3.2 Unfollow an artist
 def unfollow_artist(artist_name):
     """
     Reads followed_artists.csv, copies onto new_followed_artists.csv each line
@@ -352,7 +351,6 @@ def unfollow_artist(artist_name):
     os.remove("followed_artists.csv")
     os.rename("new_followed_artists.csv", "followed_artists.csv")
     print(Fore.GREEN + f"\n{artist_name} was unfollowed")
-
 
 if "__main__" == __name__:
     main()
