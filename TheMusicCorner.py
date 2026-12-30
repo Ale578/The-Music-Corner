@@ -309,9 +309,9 @@ def view_followed_artist(user_input):
                     break
 
                 if latest_track_URL != artist["latest_track_URL"]:       
-                    update_followed_artist_info(artist_name)
+                    update_followed_artist_info(artist["artist_name"])
 
-                print(f"\n\n{artist_name}")
+                print(f"\n\n{artist["artist_name"]}")
                 print(f"\nGenre: {artist["artist_genre"]}")
                 print("\nHere is their latest release:", latest_track, "\n\n" , latest_track_URL, "\n")
                 break
