@@ -56,6 +56,8 @@ def main():
 
 # 5. Unfollow an artist
         elif user_input == "u":
+
+            print_followed_artists()
             
             artist_to_unfollow_name = input("\nArtist you want to unfollow: ")
 
@@ -165,7 +167,7 @@ def check_new_artist_valid(user_input):
         response = requests.get(f"https://itunes.apple.com/search?entity=allArtist&attribute=allArtistTerm&term={user_input.replace(" ", "+")}")
         data = response.json()
 
-        artist_name = user_input
+        artist_name = data["results"][0]["artist_name"]
         artist_id = data["results"][0]["artistId"]
         artist_genre = data["results"][0]["primaryGenreName"]
 

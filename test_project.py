@@ -32,8 +32,6 @@ def test_follow_artist():
     # Test following a new artist
     assert follow_artist("Jack Johnson","909253", "Rock", "Rudolph The Red Nosed Reindeer", "https://music.apple.com/us/album/rudolph-the-red-nosed-reindeer/1721064538?i=1721064986&uo=4") == print(f"\nJack Johnson was followed")
     
-
-    
     # Test attempting to follow an already followed artist
     assert follow_artist("Caroline Polachek", "385592090", "Indie Pop", "I Believe", "https://music.apple.com/us/album/i-believe-acoustic-version/1732294271?i=1732295363&uo=4") == print(f"\nYou already follow Caroline Polachek")
 
