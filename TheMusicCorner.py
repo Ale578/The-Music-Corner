@@ -4,6 +4,7 @@ from colorama import Fore
 colorama.init(autoreset=True)
 
 def main():
+    create_csv_if_missing()
 
 # 1. Check if any followed artist has released a new song and let user know
     print(Fore.BLUE + "\nWelcome to The Music Corner! You can follow new artists or browse your followed artists to stay up-to-date with the latest releases.")
@@ -50,7 +51,7 @@ def main():
 # 4. View a specific followed artist                
         elif user_input == "s":
 
-            followed_artist_name = input("\nArtist you want to view: ")
+            followed_artist_name = input("\nArtist you want to view: ").strip()
 
             view_followed_artist(followed_artist_name)
 
@@ -75,7 +76,13 @@ def main():
             print(Fore.RED + "\nIncorrect input please try again.")
 
 
-# Check if any followed artist has released a new song and let user know
+def create_csv_if_missing():
+    """Create followed_artists.csv with its header row if it doesn't exist."""
+    if not os.path.exists("followed_artists.csv"):
+        with open("followed_artists.csv", "w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["artist_name", "artist_id", "artist_genre", "latest_track", "latest_track_URL"])
+
 def find_which_artists_have_new_releases():
     """
     Finds which artists have new releases by comparing for each artist in followed_artists.csv:
@@ -303,7 +310,7 @@ def view_followed_artist(user_input):
                 latest_track, latest_track_URL = find_artist_latest_track(artist["artist_id"])
         
                 if not latest_track:
-                    print(f"\n\n{artist_name}")
+                    print(f"\n\n{artist["artist_name"]}")
                     print(f"\nGenre: {artist["artist_genre"]}")
                     print(f"\nTheir latest song wasn't found\n\n")
                     break
@@ -311,7 +318,7 @@ def view_followed_artist(user_input):
                 if latest_track_URL != artist["latest_track_URL"]:       
                     update_followed_artist_info(artist["artist_name"])
 
-                print(f"\n\n{artist["artist_name"]}")
+                print(f"\n\n{artist["artist_name"]}") 
                 print(f"\nGenre: {artist["artist_genre"]}")
                 print("\nHere is their latest release:", latest_track, "\n\n" , latest_track_URL, "\n")
                 break
